@@ -1,0 +1,16 @@
+services:
+  firod:
+    image: firoorg/firod:latest
+    container_name: firod
+    restart: unless-stopped
+    read_only: true
+    stop_grace_period: 120s
+    command: ["-listen=1", "-server=1"]
+    ports:
+      - "8168:8168"   # mainnet peer-to-peer
+      # - "127.0.0.1:8888:8888" # mainnet JSON-RPC (loopback only; plain HTTP)
+    volumes:
+      - firo-data:/home/firod/.firo
+
+volumes:
+  firo-data:

@@ -131,7 +131,7 @@
                 </p>
                 <h1 data-i18n="heading">Firo Node</h1>
                 <p class="hero-lead" data-i18n="hero_lead">
-                    Run a full Firo node on Linux with a single command — verified by GPG and hardened with systemd.
+                    Run a full Firo node on Linux with a single command, or with Docker Compose.
                 </p>
             </section>
 
@@ -142,9 +142,9 @@
                     <span data-i18n="tab_quick">Quick Install</span>
                 </button>
                 <button type="button" class="tab" role="tab" aria-selected="false"
-                    aria-controls="options-content" id="tab-options" tabindex="-1">
-                    <span class="tab-icon" aria-hidden="true">⚙</span>
-                    <span data-i18n="tab_options">Manage &amp; Options</span>
+                    aria-controls="docker-content" id="tab-docker" tabindex="-1">
+                    <span class="tab-icon" aria-hidden="true">🐳</span>
+                    <span data-i18n="tab_docker">Docker Compose</span>
                 </button>
             </div>
 
@@ -192,14 +192,14 @@
                 </p>
             </section>
 
-            <section id="options-content" class="tab-content" role="tabpanel" aria-labelledby="tab-options">
+            <section id="docker-content" class="tab-content" role="tabpanel" aria-labelledby="tab-docker">
                 <div class="section-head">
                     <span class="section-num" aria-hidden="true">01</span>
-                    <h2 class="section-title" data-i18n="options_title">Manage &amp; Environment Overrides</h2>
+                    <h2 class="section-title" data-i18n="docker_title">Docker Compose Setup</h2>
                 </div>
-                <p class="lead" data-i18n="options_info">
-                    Use these commands to monitor firod, query the node, or customize the installer:
-                </p>
+                <p class="lead"><span data-i18n="docker_info_1">Download or copy the </span><code
+                        class="mono mk-yellow">docker-compose.yaml</code><span data-i18n="docker_info_2">
+                        file:</span></p>
 
                 <div class="code-card">
                     <div class="code-chrome">
@@ -207,38 +207,40 @@
                             <span class="dot dot-pink"></span>
                             <span class="dot dot-orange"></span>
                             <span class="dot dot-green"></span>
-                            <span class="chrome-label" id="optionsLabel">— bash · firod management</span>
+                            <span class="chrome-label" id="composeLabel">docker-compose.yaml</span>
                         </div>
-                        <button type="button" class="copy-btn" data-copy="optionsCode"
-                            aria-label="Copy node commands and options" data-i18n-label="copy_options_label">
+                        <button type="button" class="copy-btn" data-copy="dockerCompose"
+                            aria-label="Copy docker-compose.yaml" data-i18n-label="copy_docker_label">
                             <span class="copy-ico" aria-hidden="true">⧉</span>
                             <span data-i18n="copy_btn">Copy</span>
                         </button>
                     </div>
-                    <pre class="code-body" tabindex="0" role="region" aria-labelledby="optionsLabel"><code id="optionsCode"><span class="mk-comment"># Monitor live logs or check service status</span>
-<span class="mk-green">firo.sh</span>
-<span class="mk-green">systemctl</span> <span class="mk-orange">status</span> firod
+                    <pre class="code-body" tabindex="0" role="region" aria-labelledby="composeLabel"><code id="dockerCompose"><span class="mk-pink">services</span><span class="mk-fg">:</span>
+  <span class="mk-green">firod</span><span class="mk-fg">:</span>
+    <span class="mk-cyan">image</span><span class="mk-fg">:</span> <span class="mk-yellow">firoorg/firod:latest</span>
+    <span class="mk-cyan">container_name</span><span class="mk-fg">:</span> <span class="mk-yellow">firod</span>
+    <span class="mk-cyan">restart</span><span class="mk-fg">:</span> <span class="mk-yellow">unless-stopped</span>
+    <span class="mk-cyan">read_only</span><span class="mk-fg">:</span> <span class="mk-purple">true</span>
+    <span class="mk-cyan">stop_grace_period</span><span class="mk-fg">:</span> <span class="mk-purple">120s</span>
+    <span class="mk-cyan">command</span><span class="mk-fg">:</span> [<span class="mk-yellow">"-listen=1"</span>, <span class="mk-yellow">"-server=1"</span>]
+    <span class="mk-cyan">ports</span><span class="mk-fg">:</span>
+      - <span class="mk-yellow">"8168:8168"</span>   <span class="mk-comment"># mainnet peer-to-peer</span>
+      <span class="mk-comment"># - "127.0.0.1:8888:8888" # mainnet JSON-RPC (loopback only; plain HTTP)</span>
+    <span class="mk-cyan">volumes</span><span class="mk-fg">:</span>
+      - <span class="mk-yellow">firo-data:/home/firod/.firo</span>
 
-<span class="mk-comment"># Query chain sync and peers via firo-cli (.cookie auth)</span>
-<span class="mk-pink">sudo</span> <span class="mk-orange">-u</span> firo <span class="mk-green">firo-cli</span> <span class="mk-orange">-datadir=</span><span class="mk-yellow">/var/lib/firo</span> getblockchaininfo
-
-<span class="mk-comment"># Pin a specific release or skip curl on minimal images</span>
-<span class="mk-cyan">FIRO_VERSION</span><span class="mk-fg">=</span><span class="mk-yellow">v0.14.18.2</span> <span class="mk-green">curl</span> <span class="mk-orange">-fsSL</span> <span class="mk-cyan">https://node.firo.one</span> <span class="mk-fg">|</span> <span class="mk-pink">sudo</span> <span class="mk-orange">-E</span> <span class="mk-green">bash</span>
-<span class="mk-green">wget</span> <span class="mk-orange">-qO-</span> <span class="mk-cyan">https://node.firo.one</span> <span class="mk-fg">|</span> <span class="mk-green">bash</span>
-
-<span class="mk-comment"># Optional /var/lib/firo/firo.conf tweaks (then: sudo systemctl restart firod)</span>
-<span class="mk-comment">#   torsetup=1              # built-in Tor Quickstart</span>
-<span class="mk-comment">#   txindex=0 + prune=550   # pruned mode (txindex=1 is default in Firo Core)</span></code></pre>
+<span class="mk-pink">volumes</span><span class="mk-fg">:</span>
+  <span class="mk-green">firo-data</span><span class="mk-fg">:</span></code></pre>
                 </div>
 
                 <div class="download-row">
-                    <a href="https://docs.firo.one/user/run/" class="download-btn">
-                        <span data-i18n="read_node_guide">Read the full node guide</span>
-                        <span aria-hidden="true">→</span>
+                    <a href="docker-compose.yaml" download="docker-compose.yaml" class="download-btn">
+                        <span aria-hidden="true">⬇</span>
+                        <span data-i18n="download_yaml">Download docker-compose.yaml</span>
                     </a>
                     <span class="then-run">
-                        <span data-i18n="then_run">Config file:</span>
-                        <code class="inline-code">/var/lib/firo/firo.conf</code>
+                        <span data-i18n="then_run">Then run:</span>
+                        <code class="inline-code">docker compose up -d</code>
                     </span>
                 </div>
             </section>
@@ -361,7 +363,7 @@
             <div class="footer-brand">
                 <img class="footer-logo" src="assets/images/firo.svg" alt="" width="24" height="24" decoding="async">
                 <span class="footer-name" data-i18n="heading">Firo Node</span>
-                <p data-i18n="hero_lead">Run a full Firo node on Linux with a single command — verified by GPG and hardened with systemd.</p>
+                <p data-i18n="hero_lead">Run a full Firo node on Linux with a single command, or with Docker Compose.</p>
             </div>
             <nav class="footer-links" aria-label="Firo links" data-i18n-label="footer_label">
                 <a href="https://firo.org/" target="_blank" rel="noopener">

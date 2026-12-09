@@ -155,16 +155,16 @@ function selectTab(selected, { updateHash = false } = {}) {
     syncDemoPlayback();
 
     if (updateHash) {
-        if (selected.id === 'tab-options') {
-            history.replaceState(null, '', '#options');
-        } else if (location.hash === '#options' || location.hash === '#options-content') {
+        if (selected.id === 'tab-docker') {
+            history.replaceState(null, '', '#docker');
+        } else if (location.hash === '#docker' || location.hash === '#docker-content') {
             history.replaceState(null, '', location.pathname + location.search);
         }
     }
 }
 
 function tabFromHash() {
-    if (location.hash === '#options' || location.hash === '#options-content') return tabById['tab-options'];
+    if (location.hash === '#docker' || location.hash === '#docker-content') return tabById['tab-docker'];
     if (location.hash === '#quick' || location.hash === '#curl-content') return tabById['tab-curl'];
     return null;
 }
